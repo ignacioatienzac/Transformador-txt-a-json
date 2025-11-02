@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertidor TXT a JSON</title>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
+        }
+
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            margin-top: 0;
+        }
+
+        p {
+            font-size: 16px;
+            color: #555;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        /* Contenedor para los controles (input y botones) */
+        .controles {
+            display: flex;
+            flex-wrap: wrap; /* Para que se adapte en móviles */
+            gap: 15px; /* Espacio entre botones */
+            margin-bottom: 25px;
+            align-items: center;
+        }
+
+        input[type="file"] {
+            flex-grow: 1; /* Ocupa el espacio disponible */
+            padding: 10px;
+            border: 2px dashed #007bff;
+            border-radius: 5px;
+            background-color: #fafdff;
+            cursor: pointer;
+        }
+        
+        /* Estilo de los botones */
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+        
+        button:active {
+             transform: scale(0.98); /* Efecto de clic */
+        }
+
+        /* Botón principal */
+        #btnConvertir {
+            background-color: #007bff;
+            color: white;
+            flex-grow: 1; /* Crece para ocupar espacio */
+        }
+
+        #btnConvertir:hover {
+            background-color: #0056b3;
+        }
+
+        /* Botones secundarios */
+        #btnCopiar, #btnLimpiar {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        #btnCopiar:hover, #btnLimpiar:hover {
+            background-color: #5a6268;
+        }
+        
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+            margin-top: 20px;
+        }
+
+        /* Área de texto para el resultado */
+        textarea {
+            width: 100%;
+            height: 300px;
+            box-sizing: border-box; /* Asegura que el padding y borde no afecten el ancho */
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            background-color: #fdfdfd;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Convertidor de Vocabulario (TXT a JSON)</h1>
+        <p>Sube tu archivo <strong>.txt</strong>. La herramienta asumirá que hay <strong>una palabra por línea</strong>.</p>
+
+        <div class="controles">
+            <input type="file" id="archivoInput" accept=".txt">
+            <button id="btnConvertir">Convertir a JSON</button>
+        </div>
+        
+        <h2>Resultado JSON:</h2>
+        
+        <textarea id="resultadoJson" readonly placeholder="Aquí aparecerá tu JSON..."></textarea>
+        
+        <div class="controles" style="margin-top: 15px; margin-bottom: 0;">
+            <button id="btnCopiar">Copiar Resultado</button>
+            <button id="btnLimpiar">Limpiar Todo</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Seleccionar los elementos del DOM ---
+        const archivoInput = document.getElementById('archivoInput');
+        const btnConvertir = document.getElementById('btnConvertir');
+        const btnCopiar = document.getElementById('btnCopiar');
+        const btnLimpiar = document.getElementById('btnLimpiar');
+        const resultadoJson = document.getElementById('resultadoJson');
+
+        // --- 2. Lógica de Conversión ---
+        btnConvertir.addEventListener('click', () => {
+            const archivo = archivoInput.files[0];
+
+            // Validar que se haya seleccionado un archivo
+            if (!archivo) {
+                alert('Por favor, selecciona un archivo .txt primero.');
+                return;
+            }
+
+            // Usar FileReader para leer el contenido del archivo
+            const reader = new FileReader();
+
+            // Función que se ejecuta cuando el archivo se ha cargado
+            reader.onload = (evento) => {
+                const contenidoTxt = evento.target.result;
+
+                // --- Aquí ocurre la magia ---
+                
+                // 1. Dividir el texto en líneas (por cada salto de línea)
+                const lineas = contenidoTxt.split('\n');
+
+                // 2. Procesar el array de líneas
+                const palabras = lineas
+                    .map(linea => linea.trim()) // Quitar espacios en blanco al inicio y final de cada línea
+                    .filter(linea => linea.length > 0); // Quitar líneas vacías
+
+                // 3. Convertir el array de palabras a un string JSON
+                // JSON.stringify se encarga de:
+                // - Añadir los corchetes [ ]
+                // - Añadir las comillas " " a cada palabra
+                // - Añadir las comas , entre palabras
+                // - (null, 2) formatea el JSON para que sea legible (con indentación)
+                const jsonString = JSON.stringify(palabras, null, 2);
+
+                // 4. Mostrar el resultado en el <textarea>
+                resultadoJson.value = jsonString;
+            };
+
+            // Función que se ejecuta si hay un error al leer
+            reader.onerror = () => {
+                alert('Hubo un error al leer el archivo.');
+            };
+
+            // Iniciar la lectura del archivo como texto plano
+            reader.readAsText(archivo);
+        });
+
+        // --- 3. Lógica para Copiar al Portapapeles ---
+        btnCopiar.addEventListener('click', () => {
+            const jsonParaCopiar = resultadoJson.value;
+
+            if (!jsonParaCopiar) {
+                alert('No hay nada que copiar.');
+                return;
+            }
+
+            // Usar la API moderna del portapapeles
+            navigator.clipboard.writeText(jsonParaCopiar)
+                .then(() => {
+                    alert('¡JSON copiado al portapapeles!');
+                })
+                .catch(err => {
+                    console.error('Error al copiar: ', err);
+                    alert('No se pudo copiar el texto.');
+                });
+        });
+        
+        // --- 4. Lógica para Limpiar ---
+        btnLimpiar.addEventListener('click', () => {
+            resultadoJson.value = ''; // Limpia el textarea
+            archivoInput.value = '';  // Resetea el input del archivo
+        });
+
+    </script>
+
+</body>
+</html>
